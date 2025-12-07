@@ -1,20 +1,62 @@
-import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+import React from 'react';
+import { View, Text, Button } from 'react-native';
+import { NavigationContainer } from '@react-navigation/native';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import AppBar from './components/AppBar';
 
-export default function App() {
+const Stack = createNativeStackNavigator();
+const Tab = createBottomTabNavigator();
+
+// --- Écrans ---
+function HomeScreen({ navigation }) {
   return (
-    <View style={styles.container}>
-      <Text>Open up App.js to start working on your app!</Text>
-      <StatusBar style="auto" />
+    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+      <Text>🏠 Écran d'accueil</Text>
+      <Button
+        title="Aller aux détails"
+        onPress={() => navigation.navigate('Details', { id: 42 })}
+      />
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
+function DetailsScreen({ route }) {
+  return (
+    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+      <Text>📄 Écran de détails</Text>
+      {route.params && <Text>ID reçu : {route.params.id}</Text>}
+    </View>
+  );
+}
+
+function SettingsScreen() {
+  return (
+    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+      <Text>⚙️ Paramètres</Text>
+    </View>
+  );
+}
+
+// --- Navigation par pile ---
+function HomeStack() {
+  return (
+    <Stack.Navigator>
+      <Stack.Screen name="Accueil" component={HomeScreen} />
+      <Stack.Screen name="Details" component={DetailsScreen} />
+    </Stack.Navigator>
+  );
+}
+
+// --- Navigation par onglets ---
+export default function App() {
+  return (
+    <NavigationContainer>
+      <AppBar />
+      <Tab.Navigator screenOptions={{ headerShown: false }}>
+        <Tab.Screen name="Maison" component={HomeStack} />
+        <Tab.Screen name="Paramètres" component={SettingsScreen} />
+      </Tab.Navigator>
+    </NavigationContainer>
+  );
+}
